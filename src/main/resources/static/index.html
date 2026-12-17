@@ -1,0 +1,1480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueBank | Personal Banking</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --navy: #142b45;
+            --navy-light: #203e5e;
+            --gold: #c7a66a;
+            --cream: #f7f5f0;
+            --white: #ffffff;
+            --text: #26384b;
+            --muted: #8994a1;
+            --border: #e9e6df;
+            --green: #31856b;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--cream);
+            color: var(--text);
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            background: var(--navy);
+            color: white;
+            padding: 30px 19px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px 38px;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        .brand h1 {
+            font-family: Georgia, serif;
+            font-size: 24px;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .brand small {
+            display: block;
+            color: #aab9c8;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-top: 3px;
+        }
+
+        .nav-label {
+            color: #8fa1b5;
+            font-size: 10px;
+            letter-spacing: 2px;
+            padding: 0 13px;
+            margin-bottom: 13px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-links a {
+            color: #c3cfda;
+            text-decoration: none;
+            padding: 13px 14px;
+            border-radius: 9px;
+            font-size: 14px;
+            display: flex;
+            gap: 13px;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #29435f;
+            color: white;
+        }
+
+        .nav-links a.active {
+            border-left: 3px solid var(--gold);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            color: var(--gold);
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 20px 12px 0;
+            color: #aab9c8;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* MAIN AREA */
+
+        .main-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 83px;
+            padding: 0 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .topbar h2 {
+            font-family: Georgia, serif;
+            font-weight: 500;
+            font-size: 23px;
+            color: var(--navy);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .profile {
+            width: 39px;
+            height: 39px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #eee6d7;
+            color: var(--navy);
+            font-weight: 600;
+        }
+
+        .content {
+            padding: 35px 4%;
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-family: Georgia, serif;
+            color: var(--navy);
+            font-size: 29px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* ACCOUNT LOADER */
+
+        .account-loader {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 19px 22px;
+            margin-bottom: 24px;
+        }
+
+        .account-loader label {
+            display: block;
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .loader-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .loader-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .loader-row input:focus {
+            border-color: var(--gold);
+        }
+
+        .primary-btn {
+            border: none;
+            background: var(--navy);
+            color: white;
+            padding: 12px 21px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: var(--navy-light);
+        }
+
+        #apiMessage {
+            font-size: 12px;
+            margin-top: 10px;
+            color: var(--muted);
+        }
+
+        /* BALANCE CARD */
+
+        .balance-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #142b45, #284b68);
+            color: white;
+            border-radius: 17px;
+            padding: 30px 34px;
+            min-height: 225px;
+            box-shadow: 0 12px 28px rgba(20, 43, 69, 0.13);
+        }
+
+        .balance-card::after {
+            content: "";
+            position: absolute;
+            width: 270px;
+            height: 270px;
+            border: 1px solid rgba(199, 166, 106, 0.3);
+            border-radius: 50%;
+            right: -70px;
+            top: -105px;
+            box-shadow: 0 0 0 25px rgba(199,166,106,0.04),
+                        0 0 0 50px rgba(199,166,106,0.03);
+        }
+
+        .balance-label {
+            color: #c6d0da;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .balance {
+            font-family: Georgia, serif;
+            font-size: 42px;
+            letter-spacing: 1px;
+            margin-bottom: 23px;
+        }
+
+        .balance-bottom {
+            display: flex;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+
+        .balance-bottom small {
+            display: block;
+            color: #aab9c8;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+        }
+
+        .balance-bottom span {
+            font-size: 13px;
+        }
+
+        .gold-line {
+            width: 43px;
+            height: 3px;
+            background: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 32px 0 17px;
+        }
+
+        .section-heading h3 {
+            color: var(--navy);
+            font-family: Georgia, serif;
+            font-weight: 500;
+            font-size: 21px;
+        }
+
+        .section-heading span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* QUICK ACTIONS */
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .action-card {
+            background: rgb(255, 255, 255);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            transition: 0.2s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 22px rgba(20,43,69,0.06);
+        }
+
+        .action-icon {
+            width: 42px;
+            height: 42px;
+            background: #f2eee5;
+            color: #9b7b43;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            margin-bottom: 16px;
+        }
+
+        .action-card h4 {
+            color: var(--navy);
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .action-card p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 17px;
+        }
+
+       
+.action-card button {
+    width: 100%;
+    background: var(--navy);
+    color: white;
+    border: 1px solid var(--navy);
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    transition: all 0.25s ease;
+    box-shadow: 0 3px 8px rgba(20, 43, 69, 0.12);
+}
+
+.action-card button:hover {
+    background: white;
+    color: var(--navy);
+    border-color: var(--navy);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(20, 43, 69, 0.15);
+}
+
+.action-card button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+        /* ACCOUNT DETAILS + TRANSACTIONS */
+
+.transaction-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.transaction-subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.transaction-count {
+    background: #edf2f7;
+    color: var(--navy);
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.transaction-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.transaction-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 12px;
+}
+
+.transaction-table th {
+    color: var(--muted);
+    font-weight: 600;
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.transaction-table td {
+    padding: 14px 10px;
+    border-bottom: 1px solid #f0eee9;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.transaction-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.transaction-type {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 20px;
+    background: #edf2f7;
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.transaction-in {
+    color: var(--green) !important;
+    font-weight: 600;
+}
+
+.transaction-out {
+    color: #b45353 !important;
+    font-weight: 600;
+}
+
+.transaction-empty {
+    text-align: center;
+    color: var(--muted) !important;
+    padding: 28px 10px !important;
+}
+
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 0.9fr 1.5fr;
+            gap: 18px;
+            margin-top: 28px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 23px;
+            min-width: 0;
+        }
+
+        .panel h3 {
+            color: var(--navy);
+            font-family: Georgia, serif;
+            font-weight: 500;
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #f0eee9;
+            font-size: 13px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row span:first-child {
+            color: var(--muted);
+        }
+
+        .detail-row span:last-child {
+            color: var(--navy);
+            font-weight: 600;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 25px 10px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .status {
+            display: inline-block;
+            background: #e8f3ed;
+            color: var(--green);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px 10px 10px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        @media (max-width: 950px) {
+            .sidebar {
+                width: 205px;
+            }
+
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .app {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 17px;
+            }
+
+            .brand {
+                padding: 0 8px 18px;
+            }
+
+            .nav-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .nav-links {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+
+            .nav-links a {
+                white-space: nowrap;
+                padding: 11px;
+            }
+
+            .topbar {
+                height: 65px;
+                padding: 0 20px;
+            }
+
+            .content {
+                padding: 25px 18px;
+            }
+
+            .welcome h2 {
+                font-size: 25px;
+            }
+
+            .balance-card {
+                padding: 25px;
+            }
+
+            .balance {
+                font-size: 34px;
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+            }
+
+            .loader-row {
+                flex-direction: column;
+            }
+
+            .balance-bottom {
+                gap: 25px;
+            }
+        }
+        #loginForm label {
+    display: block;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+#loginForm input {
+    display: block;
+    width: 100%;
+}
+
+#loginForm button {
+    width: 100%;
+}
+
+.protected-section {
+    display: none;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">B</div>
+            <div>
+                <h1>BlueBank</h1>
+                <small>PRIVATE BANKING</small>
+            </div>
+        </div>
+
+        <p class="nav-label">MAIN MENU</p>
+
+        <nav class="nav-links">
+            <a class="active" href="#dashboard">
+                <span class="nav-icon">⌂</span> Dashboard
+            </a>
+            <a href="#account">
+                <span class="nav-icon">▣</span> My Account
+            </a>
+            <a href="#deposit">
+                <span class="nav-icon">＋</span> Deposit
+            </a>
+            <a href="#withdraw">
+                <span class="nav-icon">↗</span> Withdraw
+            </a>
+            <a href="#transfer">
+                <span class="nav-icon">⇄</span> Transfer
+            </a>
+            <a href="#transactions">
+                <span class="nav-icon">▤</span> Transactions
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            BLUEBANK<br>
+            Personal Banking Experience<br>
+            <span style="color:#c7a66a;">Secure • Simple • Elegant</span>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <h2>Overview</h2>
+
+            <div class="topbar-right">
+                <span>Personal Banking</span>
+                <div class="profile">B</div>
+            </div>
+        </header>
+
+        <main class="content" id="dashboard">
+
+            <section class="welcome">
+                <h2>Welcome to BlueBank</h2>
+                <p>Your finances, thoughtfully managed.</p>
+            </section>
+
+            <!-- LOAD ACCOUNT FROM DATABASE -->
+           
+<!-- CUSTOMER LOGIN -->
+<section class="account-loader" id="loginSection">
+
+    <h3 style="color:#142b45; margin-bottom:8px;">
+        Customer Login
+    </h3>
+
+    <p style="color:#8994a1; font-size:13px; margin-bottom:18px;">
+        Enter your account number and PIN to access your account.
+    </p>
+
+    <form id="loginForm">
+
+        <label for="loginAccountNumber">
+            Account Number
+        </label>
+
+        <input
+            type="number"
+            id="loginAccountNumber"
+            placeholder="Enter account number"
+            required
+            style="width:100%; padding:12px; border:1px solid #e9e6df; border-radius:8px; margin-bottom:15px;"
+        >
+
+        <label for="loginPin">
+            PIN
+        </label>
+
+        <input
+            type="password"
+            id="loginPin"
+            placeholder="Enter your PIN"
+            minlength="4"
+            maxlength="6"
+            inputmode="numeric"
+            required
+            style="width:100%; padding:12px; border:1px solid #e9e6df; border-radius:8px; margin-bottom:15px;"
+        >
+
+        <button type="submit" class="primary-btn" id="loginButton">
+            Login to BlueBank
+        </button>
+
+        <p id="loginMessage" role="status"
+           style="font-size:12px; margin-top:12px;">
+        </p>
+
+    </form>
+</section>
+
+            <!-- BALANCE CARD -->
+        <section class="balance-card protected-section">
+
+                <div class="gold-line"></div>
+
+                <p class="balance-label">AVAILABLE BALANCE</p>
+
+                <div class="balance" id="balance">
+                    ₹ — —
+                </div>
+
+                <div class="balance-bottom">
+
+                    <div>
+                        <small>ACCOUNT HOLDER ID</small>
+                        <span id="customerId">Not loaded</span>
+                    </div>
+
+                    <div>
+                        <small>ACCOUNT NUMBER</small>
+                        <span id="accountNumber">Not loaded</span>
+                    </div>
+
+                    <div>
+                        <small>ACCOUNT STATUS</small>
+                        <span id="accountStatus">Not loaded</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- QUICK ACTIONS -->
+            <div class="section-heading protected-section">
+                <h3>Quick Services</h3>
+                <span>Banking at your convenience</span>
+            </div>
+
+           <section class="actions protected-section">
+
+               
+<div class="action-card" id="deposit">
+    <div class="action-icon">＋</div>
+
+    <h4>Deposit Money</h4>
+
+    <p>Add funds to your bank account with ease.</p>
+
+    <form id="depositForm">
+
+        <input
+            type="number"
+            id="depositAmount"
+            placeholder="Enter amount (₹)"
+            min="0.01"
+            step="0.01"
+            required
+            style="width:100%; padding:11px; border:1px solid #e9e6df; border-radius:8px; margin-bottom:12px;"
+        >
+
+        <button type="submit" id="depositButton">
+            Deposit Money
+        </button>
+
+    </form>
+
+    <p id="depositMessage" role="status"></p>
+</div>
+
+
+                
+<div class="action-card" id="withdraw">
+    <div class="action-icon">－</div>
+    <h4>Withdraw Money</h4>
+    <p>Withdraw money securely from your bank account.</p>
+
+    <form id="withdrawForm">
+        <input
+            type="number"
+            id="withdrawAmount"
+            placeholder="Enter amount (₹)"
+            min="0.01"
+            step="0.01"
+            required
+            style="width:100%; padding:11px; border:1px solid #e9e6df; border-radius:8px; margin-bottom:12px;"
+        >
+
+        <button type="submit" id="withdrawButton">
+            Withdraw Money
+        </button>
+    </form>
+
+    <p id="withdrawMessage" role="status"></p>
+</div>
+
+
+               
+<!-- TRANSFER MONEY -->
+<div class="action-card" id="transfer">
+    <div class="action-icon">⇄</div>
+
+    <h4>Transfer Money</h4>
+
+    <p>Send money securely to another BlueBank account.</p>
+
+    <form id="transferForm">
+
+        <input
+            type="number"
+            id="receiverAccountNumber"
+            placeholder="Enter receiver account number"
+            required
+        >
+
+        <input
+            type="number"
+            id="transferAmount"
+            placeholder="Enter amount"
+            min="0.01"
+            step="0.01"
+            required
+        >
+
+        <button type="submit" id="transferButton">
+            Transfer Money
+        </button>
+
+    </form>
+
+    <p id="transferMessage" role="status"></p>
+</div>
+
+
+            </section>
+
+            <!-- ACCOUNT INFORMATION AND TRANSACTIONS -->
+           <section class="bottom-grid protected-section">
+
+                <div class="panel" id="account">
+                    <h3>Account Information</h3>
+
+                    <div class="detail-row">
+                        <span>Account ID</span>
+                        <span id="detailAccountId">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Customer ID</span>
+                        <span id="detailCustomerId">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Account Number</span>
+                        <span id="detailAccountNumber">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Account Status</span>
+                        <span class="status">Development demo</span>
+                    </div>
+                </div>
+
+              
+<div class="panel" id="transactions">
+
+    <div class="transaction-heading">
+        <div>
+            <h3>Recent Transactions</h3>
+            <p class="transaction-subtitle">
+                Your latest banking activity
+            </p>
+        </div>
+
+        <span class="transaction-count">Latest 20</span>
+    </div>
+
+    <div class="transaction-table-wrapper">
+        <table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+
+            <tbody id="transactionTableBody">
+                <tr>
+                    <td colspan="4" class="transaction-empty">
+                        Load an account to view transactions.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+            </section>
+
+            <footer class="footer">
+                BlueBank Personal Banking · Educational Project Demo
+                <br>
+                No real banking transactions are performed.
+            </footer>
+
+        </main>
+    </div>
+
+</div>
+
+<script>
+  
+// CUSTOMER LOGIN AND ACCOUNT MANAGEMENT
+
+let loggedInAccountNumber = null;
+
+const loginForm = document.getElementById("loginForm");
+
+function formatMoney(amount) {
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 2
+    }).format(Number(amount));
+}
+
+// LOAD TRANSACTION HISTORY
+async function loadTransactions(accountNumber) {
+    const tableBody =
+        document.getElementById("transactionTableBody");
+
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="4" class="transaction-empty">
+                Loading transactions...
+            </td>
+        </tr>
+    `;
+
+    try {
+        const response = await fetch(
+            `/api/accounts/${encodeURIComponent(accountNumber)}/transactions`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load transactions.");
+        }
+
+        const transactions = await response.json();
+
+        if (transactions.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="transaction-empty">
+                        No transactions found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = "";
+
+        transactions.forEach(transaction => {
+            const type = transaction.transaction_type || "LEGACY";
+            const amount = Number(transaction.amount);
+
+            const isOutgoing =
+                type === "WITHDRAW" ||
+                type === "TRANSFER_OUT" ||
+                amount < 0;
+
+            const row = document.createElement("tr");
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent = transaction.created_at
+                ? new Date(transaction.created_at).toLocaleString("en-IN")
+                : "—";
+
+            const descriptionCell = document.createElement("td");
+            descriptionCell.textContent =
+                transaction.description || "Previous transaction";
+
+            const typeCell = document.createElement("td");
+            const badge = document.createElement("span");
+            badge.className = "transaction-type";
+            badge.textContent = type.replaceAll("_", " ");
+            typeCell.appendChild(badge);
+
+            const amountCell = document.createElement("td");
+            amountCell.className = isOutgoing
+                ? "transaction-out"
+                : "transaction-in";
+
+            amountCell.textContent =
+                (isOutgoing ? "−" : "+") +
+                formatMoney(Math.abs(amount));
+
+            row.append(
+                dateCell,
+                descriptionCell,
+                typeCell,
+                amountCell
+            );
+
+            tableBody.appendChild(row);
+        });
+
+    } catch (error) {
+        tableBody.innerHTML = "";
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 4;
+        cell.className = "transaction-empty";
+        cell.textContent = error.message;
+
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+    }
+}
+
+// LOAD LOGGED-IN ACCOUNT DETAILS
+async function loadAccount() {
+    if (!loggedInAccountNumber) return;
+
+    const response = await fetch(
+        `/api/accounts/${encodeURIComponent(loggedInAccountNumber)}`
+    );
+
+    if (!response.ok) {
+        throw new Error("Unable to load account details.");
+    }
+
+    const account = await response.json();
+
+    document.getElementById("balance").textContent =
+        formatMoney(account.balance);
+
+    document.getElementById("customerId").textContent =
+        account.customerId;
+
+    document.getElementById("accountNumber").textContent =
+        account.accountNumber;
+
+    document.getElementById("accountStatus").textContent =
+        "Account found";
+
+    document.getElementById("detailAccountId").textContent =
+        account.accountId;
+
+    document.getElementById("detailCustomerId").textContent =
+        account.customerId;
+
+    document.getElementById("detailAccountNumber").textContent =
+        account.accountNumber;
+
+    await loadTransactions(loggedInAccountNumber);
+}
+
+// CUSTOMER LOGIN
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const accountNumber =
+        document.getElementById("loginAccountNumber").value.trim();
+
+    const pin =
+        document.getElementById("loginPin").value;
+
+    const button = document.getElementById("loginButton");
+    const message = document.getElementById("loginMessage");
+
+    button.disabled = true;
+    button.textContent = "Verifying...";
+    message.textContent = "Checking your account details...";
+    message.style.color = "#8994a1";
+
+    try {
+        const response = await fetch("/api/accounts/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                accountNumber: Number(accountNumber),
+                pin: pin
+            })
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || "Login failed.");
+        }
+
+        loggedInAccountNumber = accountNumber;
+
+        await loadAccount();
+
+        document.getElementById("loginSection").style.display = "none";
+
+        document.querySelectorAll(".protected-section").forEach(section => {
+            section.classList.remove("protected-section");
+        });
+
+        message.textContent = "";
+        document.getElementById("loginPin").value = "";
+
+    } catch (error) {
+        loggedInAccountNumber = null;
+        message.textContent = error.message;
+        message.style.color = "#b45353";
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Login to BlueBank";
+    }
+});
+
+// DEPOSIT MONEY
+const depositForm = document.getElementById("depositForm");
+
+depositForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+   const accountNumber = loggedInAccountNumber;
+
+    const amount = document.getElementById("depositAmount").value;
+
+    const depositButton = document.getElementById("depositButton");
+
+    const depositMessage = document.getElementById("depositMessage");
+
+    // Check account number
+    if (!accountNumber) {
+        depositMessage.textContent = "Please load your account first.";
+        depositMessage.style.color = "#b45309";
+        return;
+    }
+
+    // Check amount
+    if (!amount || Number(amount) <= 0) {
+        depositMessage.textContent = "Enter a valid deposit amount.";
+        depositMessage.style.color = "#b45309";
+        return;
+    }
+
+    depositButton.disabled = true;
+    depositButton.textContent = "Processing...";
+
+    try {
+
+        const response = await fetch(
+            `/api/accounts/${encodeURIComponent(accountNumber)}/deposit`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    amount: Number(amount)
+                })
+            }
+        );
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || "Deposit failed.");
+        }
+
+        const updatedAccount = await response.json();
+
+        // Update balance on dashboard
+        document.getElementById("balance").textContent =
+            formatMoney(updatedAccount.balance);
+
+        // Show success message
+        depositMessage.textContent =
+            "Deposit successful! New balance: " +
+            formatMoney(updatedAccount.balance);
+
+        depositMessage.style.color = "#31856b";
+
+        // Clear amount field
+        document.getElementById("depositAmount").value = "";
+
+        // Update account information
+        await loadAccount();
+
+    } catch (error) {
+
+        depositMessage.textContent = error.message;
+        depositMessage.style.color = "#b45309";
+
+    } finally {
+
+        depositButton.disabled = false;
+        depositButton.textContent = "Deposit Money";
+
+    }
+
+});
+
+// WITHDRAW MONEY
+const withdrawForm = document.getElementById("withdrawForm");
+
+withdrawForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+  const senderAccountNumber = loggedInAccountNumber;
+
+    const amount = document.getElementById("withdrawAmount").value;
+
+    const button = document.getElementById("withdrawButton");
+
+    const message = document.getElementById("withdrawMessage");
+
+    if (!accountNumber) {
+        message.textContent = "Please load your account first.";
+        message.style.color = "#b45309";
+        return;
+    }
+
+    if (!amount || Number(amount) <= 0) {
+        message.textContent = "Enter a valid withdrawal amount.";
+        message.style.color = "#b45309";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Processing...";
+
+    try {
+
+        const response = await fetch(
+            `/api/accounts/${encodeURIComponent(accountNumber)}/withdraw`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    amount: Number(amount)
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                typeof result === "string"
+                    ? result
+                    : "Withdrawal failed. Please try again."
+            );
+        }
+
+        message.textContent =
+            "Withdrawal successful! New balance: " +
+            formatMoney(result.balance);
+
+        message.style.color = "#31856b";
+
+        document.getElementById("withdrawAmount").value = "";
+
+        await loadAccount();
+
+    } catch (error) {
+
+        message.textContent = error.message;
+        message.style.color = "#b45309";
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Withdraw Money";
+
+    }
+
+});
+
+// TRANSFER MONEY
+const transferForm = document.getElementById("transferForm");
+
+transferForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const senderAccountNumber = accountInput.value.trim();
+    const receiverAccountNumber =
+        document.getElementById("receiverAccountNumber").value.trim();
+
+    const amount =
+        document.getElementById("transferAmount").value;
+
+    const button = document.getElementById("transferButton");
+    const message = document.getElementById("transferMessage");
+
+    if (!senderAccountNumber) {
+        message.textContent = "Please load your account first.";
+        message.style.color = "#b45309";
+        return;
+    }
+
+    if (!receiverAccountNumber || Number(receiverAccountNumber) <= 0) {
+        message.textContent = "Enter a valid receiver account number.";
+        message.style.color = "#b45309";
+        return;
+    }
+
+    if (!amount || Number(amount) <= 0) {
+        message.textContent = "Enter a valid transfer amount.";
+        message.style.color = "#b45309";
+        return;
+    }
+
+    if (senderAccountNumber === receiverAccountNumber) {
+        message.textContent = "You cannot transfer to the same account.";
+        message.style.color = "#b45309";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Processing...";
+
+    try {
+        const response = await fetch(
+            `/api/accounts/${encodeURIComponent(senderAccountNumber)}/transfer`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    receiverAccountNumber: Number(receiverAccountNumber),
+                    amount: Number(amount)
+                })
+            }
+        );
+
+        const responseText = await response.text();
+
+        let result;
+        try {
+            result = JSON.parse(responseText);
+        } catch {
+            result = responseText;
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                typeof result === "string"
+                    ? result
+                    : "Transfer failed. Please try again."
+            );
+        }
+
+        message.textContent =
+            "Transfer successful! Your new balance is " +
+            formatMoney(result.balance);
+
+        message.style.color = "#31856b";
+
+        document.getElementById("receiverAccountNumber").value = "";
+        document.getElementById("transferAmount").value = "";
+
+        await loadAccount();
+
+    } catch (error) {
+        message.textContent = error.message;
+        message.style.color = "#b45309";
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Transfer Money";
+    }
+});
+
+
+
+</script>
+
+</body>
+</html>
