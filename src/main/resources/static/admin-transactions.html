@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueBank | Transaction Management</title>
+
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f3f6fb;
+            color: #1e293b;
+        }
+
+        header {
+            background: #123b70;
+            color: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th { background: #eaf1fa; color: #123b70; }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #123b70;
+            color: white;
+            cursor: pointer;
+        }
+
+        a { color: white; }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Transaction Management</h1>
+    <p>Monitor all banking transactions</p>
+    <a href="/admin-dashboard.html">Back to Dashboard</a>
+</header>
+
+<div class="container">
+    <h2>All Transactions</h2>
+
+    <button onclick="loadTransactions()">Refresh</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Transaction ID</th>
+                <th>Account Number</th>
+                <th>Customer</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Description</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody id="transactionTable">
+            <tr><td colspan="7">Loading transactions...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    if (sessionStorage.getItem("adminLoggedIn") !== "true") {
+        window.location.href = "/admin-login.html";
+    }
+
+    async function loadTransactions() {
+        const table = document.getElementById("transactionTable");
+
+        try {
+            const response = await fetch("/api/admin/transactions");
+
+            if (!response.ok) {
+                throw new Error("Unable to load transactions");
+            }
+
+            const transactions = await response.json();
+            table.innerHTML = "";
+
+            if (transactions.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="7">No transactions found.</td></tr>';
+                return;
+            }
+
+            transactions.forEach(transaction => {
+                const row = document.createElement("tr");
+
+                const values = [
+                    transaction.transaction_id,
+                    transaction.account_number,
+                    transaction.name ?? "N/A",
+                    transaction.transaction_type,
+                    transaction.amount == null ? "—" :
+                        "₹" + Number(transaction.amount).toLocaleString("en-IN", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        }),
+                    transaction.description ?? "—",
+                    transaction.created_at
+                        ? new Date(transaction.created_at).toLocaleString("en-IN")
+                        : "—"
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                table.appendChild(row);
+            });
+
+        } catch (error) {
+            console.error(error);
+            table.innerHTML =
+                '<tr><td colspan="7">Error loading transactions.</td></tr>';
+        }
+    }
+
+    loadTransactions();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueBank | Admin Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fb;
+            color: #1e293b;
+            padding: 30px;
+        }
+
+        header {
+            background: #123b70;
+            color: white;
+            padding: 22px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .card h3 {
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #123b70;
+        }
+        .admin-menu {
+    margin-top: 35px;
+}
+
+.admin-menu h2 {
+    color: #123b70;
+    margin-bottom: 8px;
+}
+
+.admin-menu > p {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.menu-card {
+    display: block;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #123b70;
+    box-shadow: 0 3px 12px #0000000d;
+    transition: 0.3s;
+}
+
+.menu-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 18px #00000018;
+}
+
+.menu-card p {
+    color: #64748b;
+    margin-top: 10px;
+}
+
+.logout-btn {
+    margin-top: 30px;
+    padding: 12px 25px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>BlueBank Admin Dashboard</h1>
+        <p>Welcome, Administrator</p>
+    </header>
+
+<section class="admin-menu">
+
+    <h2>Bank Management</h2>
+    <p>Manage and monitor banking activities.</p>
+
+    <div class="menu-grid">
+
+        <a href="/admin-customers.html" class="menu-card">
+            <h3>👥 Customer Management</h3>
+            <p>View all registered customers.</p>
+        </a>
+
+        <a href="/admin-accounts.html" class="menu-card">
+            <h3>🏦 Account Management</h3>
+            <p>View all bank accounts.</p>
+        </a>
+
+        <a href="/admin-transactions.html" class="menu-card">
+            <h3>💳 Transaction Management</h3>
+            <p>Monitor deposits, withdrawals and transfers.</p>
+        </a>
+
+    </div>
+
+    <button onclick="logoutAdmin()" class="logout-btn">
+        Logout
+    </button>
+
+</section>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Customers</h3>
+            <p id="customers">--</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Accounts</h3>
+            <p id="accounts">--</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Transactions</h3>
+            <p id="transactions">--</p>
+        </div>
+    </div>
+    <div class="card">
+    <h3>Total Bank Balance</h3>
+    <p id="balance">₹0.00</p>
+</div>
+
+<script>
+    // Redirect to login if no temporary admin login flag exists
+    if (sessionStorage.getItem("adminLoggedIn") !== "true") {
+        window.location.href = "/admin-login.html";
+    }
+
+    async function loadDashboardStats() {
+        try {
+            const response = await fetch("/api/admin/dashboard/stats");
+
+            if (!response.ok) {
+                throw new Error("Could not load dashboard statistics");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("customers").textContent =
+                data.totalCustomers;
+
+            document.getElementById("accounts").textContent =
+                data.totalAccounts;
+
+            document.getElementById("transactions").textContent =
+                data.totalTransactions;
+
+            document.getElementById("balance").textContent =
+                "₹" + Number(data.totalBalance).toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+        } catch (error) {
+            console.error(error);
+            alert("Unable to load admin dashboard data.");
+        }
+    }
+
+    loadDashboardStats();
+    function logoutAdmin() {
+    sessionStorage.removeItem("adminLoggedIn");
+    window.location.href = "/admin-login.html";
+}
+</script>
+</body>
+</html>
